@@ -1,0 +1,55 @@
+version: '3.8'
+
+services:
+  app-service:
+    build: ./app
+    container_name: microservice-app
+    ports:
+      - '5000:5000'
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'       # CPU limit — variasikan: 0.1, 0.25, 0.5, 1.0
+          memory: 128M      # Memory limit — variasikan: 64M, 128M, 256M, 512M
+        reservations:
+          cpus: '0.1'
+          memory: 64M
+    networks: [cloud-net]
+
+  load-gen:
+    build: ./load-gen
+    container_name: load-generator
+    depends_on:
+      app-service:
+        condition: service_healthy
+    environment:
+      - TARGET_URL=http://app-service:5000
+      - REQUESTS_PER_SECOND=10
+    networks: [cloud-net]
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    ports:
+      - '9090:9090'
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    networks: [cloud-net]
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    ports:
+      - '3000:3000'
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning
+    depends_on:
+      - prometheus
+    networks: [cloud-net]
+
+networks:
+  cloud-net:
+    driver: bridge
