@@ -1,4 +1,4 @@
-# Prototipe UTS Cloud — Microservice Resource Configuration
+# Prototipe Cloud — Microservice Resource Configuration
 
 **Paper:** Mekki, M., Toumi, N., & Ksentini, A. — _Microservices Configurations and the Impact on the Performance in Cloud Native Environments_ — IEEE LCN 2022
 
